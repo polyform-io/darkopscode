@@ -1,0 +1,47 @@
+name: performance tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test ${{ matrix.number }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - number: 1
+            runner: graphide-small
+          - number: 2
+            runner: graphide-medium
+          - number: 3
+            runner: graphide-large
+          - number: 4
+            runner: graphide-xlarge
+          - number: 5
+            runner: graphide-xxlarge
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/performance
+      - name: Machine
+        run: python3 .github/performance/measure.py machine
+      - name: Clock
+        continue-on-error: true
+        run: python3 .github/performance/measure.py clock
+      - name: Disk
+        continue-on-error: true
+        run: python3 .github/performance/measure.py disk
+      - name: Download
+        continue-on-error: true
+        run: python3 .github/performance/measure.py download
+      - name: Summary
+        if: always()
+        run: python3 .github/performance/measure.py summary
