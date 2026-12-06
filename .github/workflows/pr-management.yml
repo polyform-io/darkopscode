@@ -6,7 +6,7 @@ on:
 
 jobs:
   check-duplicates:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: graphide-small
     permissions:
       contents: read
       pull-requests: write
@@ -72,7 +72,7 @@ jobs:
           fi
 
   add-contributor-label:
-    runs-on: ubuntu-latest
+    runs-on: graphide-small
     permissions:
       pull-requests: write
       issues: write
